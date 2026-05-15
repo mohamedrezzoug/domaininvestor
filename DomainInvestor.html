@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#080b12">
+<title>DomainInvestor</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.0.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --bg:#080b12;--bg2:#0d1120;--bg3:#131929;--bg4:#192133;
+  --border:#1e2a40;--border2:#263549;
+  --text:#e2eaf8;--text2:#6e84a3;--text3:#3d5070;
+  --blue:#3b8af0;--blue-bg:#061226;--blue-dim:#1a3a6e;
+  --green:#28c76f;--green-bg:#061510;--green-dim:#0d3320;
+  --amber:#f0930c;--amber-bg:#1a1003;--amber-dim:#3d2800;
+  --red:#e03e3e;--red-bg:#1a0606;--red-dim:#3d1010;
+  --purple:#8b5cf6;--purple-bg:#110b24;--purple-dim:#2d1f5e;
+  --gold:#f5c842;--gold-bg:#1a1500;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl}
+.app{display:flex;flex-direction:column;height:100%}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#0d1525,#0a1020);border-bottom:1px solid var(--border);padding:10px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.hdr-icon{width:34px;height:34px;background:linear-gradient(135deg,var(--blue-dim),var(--blue-bg));border:1px solid var(--blue);border-radius:8px;display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:18px;flex-shrink:0}
+.hdr-name{font-size:16px;font-weight:700;background:linear-gradient(135deg,var(--blue),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hdr-sub{font-size:10px;color:var(--text3);margin-top:1px}
+.status-pill{margin-right:auto;font-size:10px;padding:3px 9px;border-radius:20px;display:flex;align-items:center;gap:5px}
+.pill-ok{background:var(--green-bg);color:var(--green);border:1px solid rgba(40,199,111,.2)}
+.pill-warn{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(240,147,12,.2)}
+.dot{width:5px;height:5px;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* BOTTOM TABS */
+.btabs{display:flex;background:var(--bg2);border-top:1px solid var(--border);flex-shrink:0;position:relative}
+.btab{flex:1;height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--text3);font-size:9px;transition:.15s;position:relative}
+.btab i{font-size:21px}
+.btab.on{color:var(--blue)}
+.btab.on::after{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--blue);border-radius:0 0 3px 3px}
+
+/* PAGES */
+.pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;display:none;padding-bottom:20px}
+.page.on{display:block}
+
+/* SECTION TITLES */
+.pg-hdr{margin-bottom:14px}
+.pg-hdr h2{font-size:20px;font-weight:700;color:var(--text)}
+.pg-hdr p{font-size:12px;color:var(--text2);margin-top:2px}
+
+/* SEARCH INPUT */
+.search-box{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.search-box i{color:var(--text3);font-size:18px;flex-shrink:0}
+.search-box input{flex:1;background:none;border:none;color:var(--text);font-size:15px;outline:none;font-family:'IBM Plex Mono',monospace}
+.search-box input::placeholder{color:var(--text3);font-family:'IBM Plex Sans Arabic',sans-serif;font-size:13px}
+.search-box .clr{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;padding:2px}
+
+/* BUTTONS */
+.btn-primary{width:100%;height:48px;background:linear-gradient(135deg,#2d6fd4,#1a4a9e);border:none;border-radius:12px;color:#fff;font-size:15px;font-weight:600;font-family:'IBM Plex Sans Arabic',sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 15px rgba(59,138,240,.3)}
+.btn-primary:active{opacity:.85}
+.btn-primary:disabled{opacity:.4;box-shadow:none}
+.btn-green{background:linear-gradient(135deg,#1fa85c,#0d6637);box-shadow:0 4px 15px rgba(40,199,111,.2)}
+.btn-sm{height:32px;padding:0 12px;border-radius:8px;border:1px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:11px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:4px;font-family:'IBM Plex Sans Arabic',sans-serif;white-space:nowrap}
+.btn-sm:active{background:var(--border)}
+.btn-danger{border-color:rgba(224,62,62,.3);color:var(--red);background:var(--red-bg)}
+
+/* CARDS */
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:10px;overflow:hidden}
+.card-title{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.6px;margin-bottom:10px;display:flex;align-items:center;gap:5px}
+
+/* KEY SETUP */
+.key-setup{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:10px}
+.key-setup.ok{border-color:rgba(40,199,111,.3);background:var(--green-bg)}
+.key-row{display:flex;gap:7px;margin-top:8px}
+.key-row input{flex:1;height:40px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-size:12px;padding:0 10px;font-family:'IBM Plex Mono',monospace;outline:none}
+.key-row input:focus{border-color:var(--blue)}
+.key-btn{height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--blue);background:var(--blue-dim);color:var(--blue);font-size:12px;cursor:pointer;font-family:'IBM Plex Sans Arabic',sans-serif;white-space:nowrap}
+.key-status{font-size:11px;margin-top:7px;display:flex;align-items:center;gap:5px;color:var(--text3)}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500}
+.badge-green{background:var(--green-bg);color:var(--green);border:1px solid rgba(40,199,111,.2)}
+.badge-red{background:var(--red-bg);color:var(--red);border:1px solid rgba(224,62,62,.2)}
+.badge-amber{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(240,147,12,.2)}
+.badge-blue{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(59,138,240,.2)}
+.badge-purple{background:var(--purple-bg);color:var(--purple);border:1px solid rgba(139,92,246,.2)}
+.badge-gold{background:var(--gold-bg);color:var(--gold);border:1px solid rgba(245,200,66,.2)}
+
+/* ALERTS */
+.alert{border-radius:10px;padding:10px 12px;font-size:12px;margin-bottom:9px;display:flex;gap:7px;align-items:flex-start;line-height:1.6}
+.alert-green{background:var(--green-bg);color:var(--green);border:1px solid rgba(40,199,111,.2)}
+.alert-amber{background:var(--amber-bg);color:var(--amber);border:1px solid rgba(240,147,12,.2)}
+.alert-red{background:var(--red-bg);color:var(--red);border:1px solid rgba(224,62,62,.2)}
+.alert-blue{background:var(--blue-bg);color:var(--blue);border:1px solid rgba(59,138,240,.2)}
+
+/* SCORE RING */
+.score-ring{border-radius:50%;border:3px solid;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.score-ring .sr-n{font-size:19px;font-weight:700;line-height:1}
+.score-ring .sr-l{font-size:9px;color:var(--text3)}
+
+/* BIN DISPLAY */
+.bin-display{background:linear-gradient(135deg,var(--amber-dim),var(--amber-bg));border:1px solid rgba(240,147,12,.25);border-radius:10px;padding:12px;text-align:center;margin-bottom:9px}
+.bin-lbl{font-size:10px;color:rgba(240,147,12,.7);text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.bin-price{font-size:30px;font-weight:700;color:var(--amber);line-height:1}
+.bin-range{font-size:11px;color:rgba(240,147,12,.6);margin-top:3px}
+
+/* METRICS */
+.metrics-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:9px}
+.metric-box{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:9px;text-align:center}
+.metric-lbl{font-size:9px;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px}
+.metric-val{font-size:19px;font-weight:700;line-height:1}
+.metric-bar{height:3px;background:var(--bg4);border-radius:2px;overflow:hidden;margin-top:5px}
+.metric-fill{height:100%;border-radius:2px}
+
+/* DATA ROWS */
+.drow{display:flex;font-size:12px;padding:6px 0;border-bottom:1px solid var(--border)}
+.drow:last-child{border-bottom:none}
+.dk{color:var(--text2);min-width:105px;flex-shrink:0;font-size:11px}
+.dv{color:var(--text);flex:1;word-break:break-all;font-family:'IBM Plex Mono',monospace;font-size:11px}
+
+/* DNS CHIPS */
+.dns-chip{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 10px;margin-bottom:5px;display:flex;gap:8px;align-items:flex-start}
+.dns-t{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;background:var(--blue-dim);color:var(--blue);min-width:36px;text-align:center;flex-shrink:0;letter-spacing:.3px}
+.dns-v{color:var(--text);font-family:'IBM Plex Mono',monospace;font-size:11px;flex:1;word-break:break-all}
+.dns-ttl{color:var(--text3);font-size:10px;flex-shrink:0}
+
+/* PORTFOLIO */
+.pf-item{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:12px;margin-bottom:8px}
+.pf-top{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.pf-name{font-size:14px;font-weight:600;font-family:'IBM Plex Mono',monospace;flex:1;word-break:break-all}
+.pf-price{font-size:14px;font-weight:700;color:var(--amber)}
+.pf-actions{display:flex;gap:6px}
+
+/* PORTFOLIO STATS */
+.pf-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.pf-stat{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:11px;text-align:center}
+.pf-stat-lbl{font-size:10px;color:var(--text3);margin-bottom:4px}
+.pf-stat-val{font-size:20px;font-weight:700}
+
+/* SEARCH RESULTS */
+.sr-item{background:var(--bg2);border:1px solid var(--border);border-radius:11px;padding:11px 13px;margin-bottom:7px;cursor:pointer;transition:.15s}
+.sr-item:active{background:var(--bg3)}
+.sr-top{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.sr-name{font-size:13px;font-weight:600;font-family:'IBM Plex Mono',monospace;flex:1}
+.sr-meta{display:flex;gap:10px;font-size:11px;color:var(--text2)}
+
+/* TABS INLINE */
+.itabs{display:flex;border-bottom:1px solid var(--border);margin-bottom:11px;overflow-x:auto}
+.itabs::-webkit-scrollbar{display:none}
+.itab{font-size:12px;padding:8px 13px;cursor:pointer;color:var(--text2);border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0}
+.itab.on{color:var(--blue);border-bottom-color:var(--blue);font-weight:500}
+
+/* TOOLS */
+.tool-row{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--border)}
+.tool-row:last-child{border-bottom:none}
+.tool-icon{width:32px;height:32px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;color:var(--blue);flex-shrink:0;font-size:16px}
+.tool-link{margin-right:auto;font-size:11px;color:var(--blue);text-decoration:none;border:1px solid rgba(59,138,240,.3);padding:4px 9px;border-radius:7px}
+
+/* LOADER */
+.loader{text-align:center;padding:2.5rem 1rem}
+.loader-spin{width:24px;height:24px;border:2px solid var(--border2);border-top-color:var(--blue);border-radius:50%;animation:spin .7s linear infinite;margin:0 auto 12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loader p{font-size:13px;color:var(--text2)}
+.loader small{font-size:11px;color:var(--text3);margin-top:4px;display:block}
+
+/* EMPTY */
+.empty-state{text-align:center;padding:2.5rem 1rem}
+.empty-state i{font-size:44px;display:block;margin-bottom:10px;opacity:.12;color:var(--blue)}
+.empty-state h3{font-size:14px;font-weight:500;color:var(--text);margin-bottom:5px}
+.empty-state p{font-size:12px;color:var(--text2)}
+
+/* SEPARATOR */
+.sw{display:flex;gap:6px;font-size:12px;margin-bottom:6px;line-height:1.5;align-items:flex-start}
+
+/* MARKET TREND */
+.trend-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)}
+.trend-row:last-child{border-bottom:none}
+.trend-name{font-size:12px;font-weight:500;font-family:'IBM Plex Mono',monospace;flex:1}
+.trend-price{font-size:12px;font-weight:600;color:var(--amber)}
+.trend-change{font-size:11px;padding:2px 6px;border-radius:6px}
+.up{background:var(--green-dim);color:var(--green)}
+.down{background:var(--red-dim);color:var(--red)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-icon"><i class="ti ti-chart-arrows-vertical"></i></div>
+  <div>
+    <div class="hdr-name">DomainInvestor</div>
+    <div class="hdr-sub">منصة استثمار الدومنات الاحترافية</div>
+  </div>
+  <div class="status-pill" id="statusPill">
+    <span class="dot" style="background:var(--text3)"></span>
+    <span>جاري...</span>
+  </div>
+</div>
+
+<!-- PAGES -->
+<div class="pages">
+
+<!-- ═══ PAGE: ANALYZE ═══════════════════════════════════════════════════════ -->
+<div class="page on" id="page-analyze">
+  <div class="pg-hdr">
+    <h2>تحليل الدومن</h2>
+    <p>تقييم BIN + WHOIS + DNS حقيقيين + تحليل AI عميق</p>
+  </div>
+
+  <div class="search-box">
+    <i class="ti ti-world"></i>
+    <input type="text" id="ainp" placeholder="autotoolhire.com" autocomplete="off" spellcheck="false" inputmode="url"/>
+    <button class="clr" onclick="ainp.value=''"><i class="ti ti-x"></i></button>
+  </div>
+
+  <button class="btn-primary" id="analyzeBtn" onclick="doAnalyze()" style="margin-bottom:10px">
+    <i class="ti ti-cpu"></i>تحليل احترافي كامل
+  </button>
+
+  <div class="key-setup" id="keySetup">
+    <div style="display:flex;align-items:center;gap:7px;font-size:13px;font-weight:500">
+      <i class="ti ti-key" style="color:var(--amber)"></i>Groq API Key
+    </div>
+    <div class="key-row">
+      <input type="password" id="keyInp" placeholder="gsk_..." autocomplete="off"/>
+      <button class="key-btn" onclick="saveKey()">حفظ</button>
+    </div>
+    <div class="key-status" id="keyStatus">
+      <i class="ti ti-lock" style="font-size:12px"></i>محفوظ في تلفونك فقط — آمن 100%
+    </div>
+  </div>
+
+  <div id="analyzeResult"></div>
+</div>
+
+<!-- ═══ PAGE: PORTFOLIO ══════════════════════════════════════════════════════ -->
+<div class="page" id="page-portfolio">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+    <div class="pg-hdr" style="margin:0">
+      <h2>محفظتي</h2>
+      <p>تتبع استثماراتك في الدومنات</p>
+    </div>
+    <button class="btn-sm" onclick="addPortfolioDomain()" style="height:36px;padding:0 14px;font-size:12px">
+      <i class="ti ti-plus" style="font-size:14px"></i>إضافة
+    </button>
+  </div>
+  <div id="portfolioContent"></div>
+</div>
+
+<!-- ═══ PAGE: SEARCH ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-search">
+  <div class="pg-hdr">
+    <h2>باحث الدومنات</h2>
+    <p>اكتشف فرص الاستثمار في الدومنات المنتهية</p>
+  </div>
+
+  <div class="search-box">
+    <i class="ti ti-search"></i>
+    <input type="text" id="sinp" placeholder="كلمة مفتاحية: shop, auto, tech..." autocomplete="off"/>
+    <button class="clr" onclick="sinp.value=''"><i class="ti ti-x"></i></button>
+  </div>
+
+  <div style="display:flex;gap:7px;margin-bottom:10px">
+    <select id="tldSel" style="flex:1;height:40px;background:var(--bg2);border:1px solid var(--border2);border-radius:9px;color:var(--text);font-size:12px;padding:0 10px">
+      <option value="">كل TLD</option>
+      <option value=".com">.com</option>
+      <option value=".net">.net</option>
+      <option value=".org">.org</option>
+      <option value=".io">.io</option>
+      <option value=".co">.co</option>
+    </select>
+    <select id="valSel" style="flex:1;height:40px;background:var(--bg2);border:1px solid var(--border2);border-radius:9px;color:var(--text);font-size:12px;padding:0 10px">
+      <option value="">كل القيم</option>
+      <option value="high">عالية</option>
+      <option value="med">متوسطة</option>
+      <option value="low">منخفضة</option>
+    </select>
+  </div>
+
+  <button class="btn-primary btn-green" onclick="doSearch()" style="margin-bottom:12px">
+    <i class="ti ti-filter-search"></i>بحث في الفرص
+  </button>
+
+  <div id="searchContent">
+    <div class="empty-state">
+      <i class="ti ti-search"></i>
+      <h3>ابحث عن فرصة</h3>
+      <p>أدخل كلمة مفتاحية واضغط بحث</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE: MARKET ══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-market">
+  <div class="pg-hdr">
+    <h2>السوق والأسعار</h2>
+    <p>أحدث مبيعات الدومنات وأسعار السوق</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-trending-up"></i>قيمة TLD في السوق</div>
+    ${[
+      ['.com','$500–$50,000+','الأعلى قيمة عالمياً','gold'],
+      ['.io','$200–$5,000','شائع في التقنية','blue'],
+      ['.ai','$300–$8,000','متنامي مع الذكاء الاصطناعي','purple'],
+      ['.net','$150–$3,000','قوي ومعروف','green'],
+      ['.org','$100–$2,000','للمنظمات والمشاريع','green'],
+      ['.co','$80–$1,500','بديل .com','amber'],
+      ['.app','$100–$2,000','للتطبيقات','blue'],
+      ['.shop','$50–$800','للتجارة','amber'],
+    ].map(([t,p,d,c])=>`
+    <div class="trend-row">
+      <span style="font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;color:var(--${c});min-width:42px">${t}</span>
+      <div style="flex:1"><div style="font-size:12px;font-weight:500">${p}</div><div style="font-size:10px;color:var(--text2)">${d}</div></div>
+    </div>`).join('')}
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-award"></i>معايير الدومن المثالي</div>
+    ${[
+      ['✅','الطول','4–8 أحرف أفضل'],
+      ['✅','الامتداد','.com الأفضل دائماً'],
+      ['✅','الكلمات','كلمة قيّمة تجارياً'],
+      ['✅','النطق','سهل النطق والكتابة'],
+      ['✅','الأرقام','بدون أرقام أو شرطات'],
+      ['✅','العمر','+5 سنوات أفضل'],
+      ['✅','الروابط','+20 backlink نظيف'],
+      ['⚠️','Wayback','تاريخ نظيف ضروري'],
+    ].map(([i,k,v])=>`
+    <div class="drow"><span class="dk">${i} ${k}</span><span class="dv">${v}</span></div>`).join('')}
+  </div>
+
+  <div class="card">
+    <div class="card-title"><i class="ti ti-building-store"></i>أفضل منصات البيع</div>
+    ${[
+      ['Afternic','شبكة GoDaddy الواسعة — الأفضل','15%','https://afternic.com'],
+      ['Sedo','أكبر سوق دومنات عالمي','15%','https://sedo.com'],
+      ['Dan.com','سهل الاستخدام وعمولة منخفضة','9%','https://dan.com'],
+      ['Flippa','للمواقع والدومنات معاً','10%','https://flippa.com'],
+      ['NamePros','مجتمع متخصص — عمولة صفر','0%','https://namepros.com'],
+    ].map(([n,d,c,u])=>`
+    <div class="tool-row">
+      <div class="tool-icon"><i class="ti ti-world"></i></div>
+      <div style="flex:1"><div style="font-size:12px;font-weight:500">${n}</div><div style="font-size:10px;color:var(--text2)">${d}</div></div>
+      <span style="font-size:10px;color:var(--amber);margin-left:4px">${c}</span>
+      <a href="${u}" target="_blank" class="tool-link">فتح</a>
+    </div>`).join('')}
+  </div>
+</div>
+
+<!-- ═══ PAGE: TOOLS ═══════════════════════════════════════════════════════════ -->
+<div class="page" id="page-tools">
+  <div class="pg-hdr">
+    <h2>أدوات التحقق</h2>
+    <p id="toolsDomainLabel">ابحث عن دومن أولاً لفتح الأدوات</p>
+  </div>
+  <div id="toolsContent" class="card"></div>
+</div>
+
+</div>
+
+<!-- BOTTOM TABS -->
+<div class="btabs">
+  <div class="btab on" id="btab-analyze" onclick="goPage('analyze')">
+    <i class="ti ti-cpu"></i><span>تحليل</span>
+  </div>
+  <div class="btab" id="btab-portfolio" onclick="goPage('portfolio')">
+    <i class="ti ti-briefcase"></i><span>محفظتي</span>
+  </div>
+  <div class="btab" id="btab-search" onclick="goPage('search')">
+    <i class="ti ti-search"></i><span>بحث</span>
+  </div>
+  <div class="btab" id="btab-market" onclick="goPage('market')">
+    <i class="ti ti-chart-bar"></i><span>السوق</span>
+  </div>
+  <div class="btab" id="btab-tools" onclick="goPage('tools')">
+    <i class="ti ti-tool"></i><span>أدوات</span>
+  </div>
+</div>
+
+</div>
+
+<script>
+// ══ STATE ══════════════════════════════════════════════════════════════════════
+let GK = localStorage.getItem('di_key') || '';
+let PF = JSON.parse(localStorage.getItem('di_pf') || '[]');
+let LAST = '';
+
+// ══ INIT ═══════════════════════════════════════════════════════════════════════
+initKey();
+renderPortfolio();
+renderTools();
+updateStatus();
+
+function updateStatus(){
+  const pill = document.getElementById('statusPill');
+  if(GK){
+    pill.className = 'status-pill pill-ok';
+    pill.innerHTML = '<span class="dot" style="background:var(--green)"></span>Groq AI جاهز';
+  } else {
+    pill.className = 'status-pill pill-warn';
+    pill.innerHTML = '<span class="dot" style="background:var(--amber)"></span>أدخل API Key';
+  }
+}
+
+// ══ PAGES ═══════════════════════════════════════════════════════════════════════
+function goPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('on'));
+  document.querySelectorAll('.btab').forEach(el=>el.classList.remove('on'));
+  document.getElementById('page-'+p).classList.add('on');
+  document.getElementById('btab-'+p).classList.add('on');
+  if(p==='portfolio') renderPortfolio();
+  if(p==='tools') renderTools();
+}
+
+// ══ KEY ════════════════════════════════════════════════════════════════════════
+function initKey(){
+  if(GK){
+    document.getElementById('keyInp').value = '••••••••••••••';
+    setKeyOk();
+  }
+}
+function saveKey(){
+  const k = document.getElementById('keyInp').value.trim();
+  if(!k.startsWith('gsk_')){
+    document.getElementById('keyStatus').innerHTML = '<i class="ti ti-alert-circle" style="font-size:12px;color:var(--red)"></i><span style="color:var(--red)">يجب أن يبدأ بـ gsk_</span>';
+    return;
+  }
+  GK = k; localStorage.setItem('di_key', k);
+  document.getElementById('keyInp').value = '••••••••••••••';
+  setKeyOk(); updateStatus();
+}
+function setKeyOk(){
+  const s = document.getElementById('keySetup');
+  s.className = 'key-setup ok';
+  document.getElementById('keyStatus').innerHTML = '<i class="ti ti-circle-check" style="font-size:12px;color:var(--green)"></i><span style="color:var(--green)">تم الحفظ — جاهز للاستخدام</span>';
+}
+
+// ══ ANALYZE ════════════════════════════════════════════════════════════════════
+async function doAnalyze(){
+  if(!GK){ document.getElementById('keyInp').focus(); return; }
+  const raw = document.getElementById('ainp').value.trim().toLowerCase().replace(/^https?:\/\//,'').split('/')[0];
+  if(!raw) return;
+  LAST = raw;
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  document.getElementById('analyzeResult').innerHTML = `
+    <div class="loader">
+      <div class="loader-spin"></div>
+      <p>جاري التحليل الاحترافي الكامل</p>
+      <small>WHOIS → DNS → Groq AI تحليل</small>
+    </div>`;
+
+  const [wRes, dRes, aRes] = await Promise.allSettled([
+    getWhois(raw), getDNS(raw), getAI(raw)
+  ]);
+
+  btn.disabled = false;
+  const w = wRes.status==='fulfilled' ? wRes.value : null;
+  const d = dRes.status==='fulfilled' ? dRes.value : [];
+  const a = aRes.status==='fulfilled' ? aRes.value : null;
+  renderAnalysis(raw, w, d, a);
+  renderTools();
+}
+
+// WHOIS via RDAP
+async function getWhois(domain){
+  try{
+    const r = await fetch(`https://rdap.org/domain/${domain}`);
+    if(!r.ok) throw new Error('Not found');
+    const d = await r.json();
+    const ev = d.events||[];
+    const ge = t => ev.find(e=>e.eventAction===t)?.eventDate||null;
+    const ns = (d.nameservers||[]).map(n=>n.ldhName||'').filter(Boolean);
+    const exp = ge('expiration');
+    const reg = ge('registration');
+    const upd = ge('last changed');
+    let days = null, st = 'active', sl = 'نشطة';
+    if(exp){
+      days = Math.round((new Date(exp)-new Date())/(864e5));
+      if(days<0){st='expired';sl='منتهية الصلاحية';}
+      else if(days<90){st='expiring';sl=`${days} يوم متبقي`;}
+    }
+    const registrar = d.entities?.find(e=>e.roles?.includes('registrar'))?.vcardArray?.[1]?.find(v=>v[0]==='fn')?.[3] || 'غير متاح';
+    const registrant = d.entities?.find(e=>e.roles?.includes('registrant'))?.vcardArray?.[1]?.find(v=>v[0]==='fn')?.[3] || 'محمي بالخصوصية';
+    return { registrar, registrant, created: reg?new Date(reg).toLocaleDateString('ar-MA'):'—', updated: upd?new Date(upd).toLocaleDateString('ar-MA'):'—', expires: exp?new Date(exp).toLocaleDateString('ar-MA'):'—', days, status: st, statusLabel: sl, nameservers: ns.slice(0,4), rawStatus:(d.status||[]).join(', ') };
+  }catch{ return null; }
+}
+
+// DNS via Google
+async function getDNS(domain){
+  const types = ['A','AAAA','MX','NS','TXT','CNAME'];
+  const all = [];
+  await Promise.all(types.map(async t=>{
+    try{
+      const r = await fetch(`https://dns.google/resolve?name=${domain}&type=${t}`);
+      const j = await r.json();
+      (j.Answer||[]).forEach(a=>all.push({type:t,value:a.data,ttl:a.TTL}));
+    }catch{}
+  }));
+  return all;
+}
+
+// AI via Groq
+async function getAI(domain){
+  const sld=domain.split('.')[0], tld='.'+domain.split('.').slice(1).join('.');
+  const p = `You are a professional domain investor with 15+ years experience on Afternic, Sedo, Dan.com, Flippa. Analyze domain: ${domain} (SLD:${sld} TLD:${tld} length:${sld.length}). Give realistic market appraisal. JSON only no markdown: {"score":<0-100>,"bin_price":<realistic USD>,"bin_low":<USD>,"bin_high":<USD>,"category":"<Arabic>","value_label":"<ضعيفة|منخفضة|متوسطة|جيدة|عالية|عالية جداً>","market_demand":"<منخفض|متوسط|عالي>","brandability":<0-100>,"memorability":<0-100>,"seo_potential":<0-100>,"buy_recommendation":"<اشريه فوراً|يستحق النظر|ربما|لا يُنصح به>","buy_reason":"<2 Arabic sentences>","strengths":["<Arabic>","<Arabic>","<Arabic>"],"weaknesses":["<Arabic>","<Arabic>"],"sell_strategy":"<2-3 Arabic sentences>","target_buyers":["<Arabic>","<Arabic>","<Arabic>"],"comparable_sales":"<2-3 Arabic sentences about similar domain sales>","verdict":"<1 Arabic sentence>"}`;
+  try{
+    const r = await fetch('https://api.groq.com/openai/v1/chat/completions',{
+      method:'POST',
+      headers:{'Authorization':'Bearer '+GK,'Content-Type':'application/json'},
+      body:JSON.stringify({model:'llama-3.3-70b-versatile',messages:[{role:'user',content:p}],max_tokens:900,temperature:0.2})
+    });
+    const j = await r.json();
+    if(j.error) throw new Error(j.error.message);
+    return JSON.parse(j.choices[0].message.content.trim().replace(/```json|```/g,'').trim());
+  }catch{ return null; }
+}
+
+// ══ RENDER ANALYSIS ════════════════════════════════════════════════════════════
+function renderAnalysis(domain, w, d, a){
+  const sc = a?.score||0;
+  const scC = sc>=75?'var(--green)':sc>=50?'var(--amber)':'var(--red)';
+  const wBadge = w?.status==='expired'?'badge-red':w?.status==='expiring'?'badge-amber':'badge-green';
+  const vBadge = ['عالية جداً','عالية'].includes(a?.value_label)?'badge-gold':['جيدة','متوسطة'].includes(a?.value_label)?'badge-amber':'badge-red';
+  const recAlert = a?.buy_recommendation==='اشريه فوراً'?'alert-green':a?.buy_recommendation==='لا يُنصح به'?'alert-red':a?.buy_recommendation==='يستحق النظر'?'alert-blue':'alert-amber';
+  const recIcon = a?.buy_recommendation==='اشريه فوراً'?'ti-thumb-up':a?.buy_recommendation==='لا يُنصح به'?'ti-thumb-down':'ti-help';
+
+  document.getElementById('analyzeResult').innerHTML = `
+  <div class="itabs">
+    <div class="itab on" onclick="swit('ai',this)">🤖 تقييم AI</div>
+    <div class="itab" onclick="swit('whois',this)">📋 WHOIS</div>
+    <div class="itab" onclick="swit('dns',this)">🌐 DNS (${d.length})</div>
+  </div>
+
+  <!-- AI TAB -->
+  <div id="it-ai">
+    <div class="card" style="padding:0;overflow:hidden">
+      <div style="padding:13px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border)">
+        <div class="score-ring" style="width:58px;height:58px;border-color:${scC};color:${scC}">
+          <div class="sr-n">${sc}</div><div class="sr-l">/100</div>
+        </div>
+        <div style="flex:1">
+          <div style="font-size:15px;font-weight:700;font-family:'IBM Plex Mono',monospace;word-break:break-all">${domain}</div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">
+            ${a?`<span class="badge ${vBadge}">${a.value_label}</span><span class="badge badge-purple">${a.category}</span><span class="badge badge-blue">طلب ${a.market_demand}</span>`:''}
+            ${w?`<span class="badge ${wBadge}">${w.statusLabel}</span>`:''}
+          </div>
+        </div>
+      </div>
+      ${a?`
+      <div class="bin-display" style="margin:12px;border-radius:10px">
+        <div class="bin-lbl">سعر BIN المقترح</div>
+        <div class="bin-price">$${(a.bin_price||0).toLocaleString()}</div>
+        <div class="bin-range">نطاق: $${(a.bin_low||0).toLocaleString()} – $${(a.bin_high||0).toLocaleString()}</div>
+      </div>`:''}
+    </div>
+
+    ${a?`
+    <div class="alert ${recAlert}"><i class="ti ${recIcon}" style="flex-shrink:0;margin-top:1px"></i><div><strong>${a.buy_recommendation}</strong> — ${a.buy_reason}</div></div>
+
+    <div class="metrics-row">
+      ${[['علامة تجارية',a.brandability||0],['سهولة التذكر',a.memorability||0],['إمكانات SEO',a.seo_potential||0]].map(([l,v])=>`
+      <div class="metric-box">
+        <div class="metric-lbl">${l}</div>
+        <div class="metric-val" style="color:${v>=70?'var(--green)':v>=50?'var(--amber)':'var(--red)'}">${v}</div>
+        <div class="metric-bar"><div class="metric-fill" style="width:${v}%;background:${v>=70?'var(--green)':v>=50?'var(--amber)':'var(--red)'}"></div></div>
+      </div>`).join('')}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><i class="ti ti-check"></i>نقاط القوة</div>
+      ${(a.strengths||[]).map(s=>`<div class="sw"><i class="ti ti-circle-check" style="color:var(--green);flex-shrink:0;margin-top:1px"></i>${s}</div>`).join('')}
+      <div class="card-title" style="margin-top:10px"><i class="ti ti-minus"></i>نقاط الضعف</div>
+      ${(a.weaknesses||[]).map(s=>`<div class="sw"><i class="ti ti-circle-minus" style="color:var(--red);flex-shrink:0;margin-top:1px"></i>${s}</div>`).join('')}
+    </div>
+
+    ${a.sell_strategy?`<div class="card"><div class="card-title"><i class="ti ti-target"></i>استراتيجية البيع</div><p style="font-size:12px;line-height:1.8;color:var(--text2)">${a.sell_strategy}</p></div>`:''}
+    ${a.comparable_sales?`<div class="card"><div class="card-title"><i class="ti ti-history"></i>مبيعات مشابهة</div><p style="font-size:12px;line-height:1.8;color:var(--text2)">${a.comparable_sales}</p></div>`:''}
+    ${(a.target_buyers||[]).length?`<div class="card"><div class="card-title"><i class="ti ti-users"></i>المشترون المستهدفون</div>${a.target_buyers.map(b=>`<div class="sw"><i class="ti ti-user" style="color:var(--blue);flex-shrink:0;margin-top:1px"></i>${b}</div>`).join('')}</div>`:''}
+    ${a.verdict?`<div class="alert alert-blue"><i class="ti ti-bulb"></i><div><strong>الحكم النهائي:</strong> ${a.verdict}</div></div>`:''}
+    `:`<div class="alert alert-amber"><i class="ti ti-robot-off"></i>تعذر الحصول على تقييم AI — تحقق من API Key</div>`}
+
+    <button onclick="addToPF('${domain}',${a?.bin_price||0},${a?.score||0})" style="width:100%;height:44px;background:var(--green-bg);border:1px solid rgba(40,199,111,.3);border-radius:11px;color:var(--green);font-size:13px;font-weight:500;cursor:pointer;font-family:'IBM Plex Sans Arabic',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;margin-top:4px">
+      <i class="ti ti-briefcase-plus" style="font-size:16px"></i>إضافة لمحفظتي
+    </button>
+  </div>
+
+  <!-- WHOIS TAB -->
+  <div id="it-whois" style="display:none">
+    ${w?`
+    <div class="card">
+      <div class="card-title"><i class="ti ti-id-badge"></i>بيانات WHOIS الحقيقية</div>
+      ${[
+        ['المسجِّل',w.registrar],
+        ['المالك',w.registrant],
+        ['تاريخ الإنشاء',w.created],
+        ['آخر تحديث',w.updated],
+        ['تاريخ الانتهاء',w.expires],
+        ['الأيام المتبقية',w.days!=null?`<span class="badge ${wBadge}">${w.statusLabel}</span>`:'—'],
+        ['خوادم DNS',w.nameservers.join(' | ')||'—'],
+        ['الحالة الكاملة',w.rawStatus||'—'],
+      ].map(([k,v])=>`<div class="drow"><span class="dk">${k}</span><span class="dv">${v||'—'}</span></div>`).join('')}
+    </div>`:`<div class="alert alert-amber"><i class="ti ti-plug-off"></i>تعذر جلب بيانات WHOIS — الدومن غير مسجل أو محمي</div>`}
+  </div>
+
+  <!-- DNS TAB -->
+  <div id="it-dns" style="display:none">
+    ${d.length?`
+    <div style="font-size:11px;color:var(--text2);margin-bottom:8px">${d.length} سجل DNS تم جلبه</div>
+    ${d.map(r=>`<div class="dns-chip"><span class="dns-t">${r.type}</span><span class="dns-v">${r.value}</span><span class="dns-ttl">${r.ttl}s</span></div>`).join('')}`
+    :`<div class="alert alert-amber"><i class="ti ti-plug-off"></i>لا توجد سجلات DNS — الدومن غير نشط</div>`}
+  </div>`;
+}
+
+function swit(id, el){
+  document.querySelectorAll('.itab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  ['ai','whois','dns'].forEach(t=>{
+    const p = document.getElementById('it-'+t);
+    if(p) p.style.display = t===id?'block':'none';
+  });
+}
+
+// ══ PORTFOLIO ══════════════════════════════════════════════════════════════════
+function addToPF(domain, bin, score){
+  if(PF.find(d=>d.domain===domain)){ alert('موجود في المحفظة!'); return; }
+  PF.unshift({domain, bin, score, added:Date.now()});
+  localStorage.setItem('di_pf', JSON.stringify(PF));
+  renderPortfolio();
+  alert(`✅ تم إضافة ${domain} للمحفظة`);
+}
+
+function addPortfolioDomain(){
+  const d = prompt('أدخل اسم الدومن:');
+  if(d) addToPF(d.trim().toLowerCase(), 0, 0);
+}
+
+function removePF(domain){
+  if(!confirm(`حذف ${domain}؟`)) return;
+  PF = PF.filter(d=>d.domain!==domain);
+  localStorage.setItem('di_pf', JSON.stringify(PF));
+  renderPortfolio();
+}
+
+function analyzePF(domain){
+  document.getElementById('ainp').value = domain;
+  goPage('analyze');
+  doAnalyze();
+}
+
+function renderPortfolio(){
+  const el = document.getElementById('portfolioContent');
+  if(!PF.length){
+    el.innerHTML = `<div class="empty-state"><i class="ti ti-briefcase"></i><h3>محفظتك فارغة</h3><p>أضف الدومنات لي شريتيها لمتابعتها</p></div>`;
+    return;
+  }
+  const total = PF.reduce((s,d)=>s+(d.bin||0),0);
+  const avgSc = Math.round(PF.reduce((s,d)=>s+(d.score||0),0)/PF.length);
+  el.innerHTML = `
+  <div class="pf-stats">
+    <div class="pf-stat"><div class="pf-stat-lbl">الدومنات</div><div class="pf-stat-val" style="color:var(--blue)">${PF.length}</div></div>
+    <div class="pf-stat"><div class="pf-stat-lbl">قيمة BIN</div><div class="pf-stat-val" style="color:var(--amber);font-size:14px">$${total.toLocaleString()}</div></div>
+    <div class="pf-stat"><div class="pf-stat-lbl">متوسط</div><div class="pf-stat-val" style="color:${avgSc>=70?'var(--green)':avgSc>=50?'var(--amber)':'var(--red)'}">${avgSc}</div></div>
+  </div>
+  ${PF.map(d=>{
+    const sc=d.score||0, scC=sc>=75?'var(--green)':sc>=50?'var(--amber)':'var(--red)';
+    return`<div class="pf-item">
+      <div class="pf-top">
+        <div style="width:40px;height:40px;border-radius:50%;border:2.5px solid ${scC};display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:13px;font-weight:700;color:${scC}">${sc}</div>
+        <div style="flex:1">
+          <div class="pf-name">${d.domain}</div>
+          <div style="font-size:10px;color:var(--text3)">${new Date(d.added).toLocaleDateString('ar-MA')}</div>
+        </div>
+        <div class="pf-price">$${(d.bin||0).toLocaleString()}</div>
+      </div>
+      <div class="pf-actions">
+        <button class="btn-sm" onclick="analyzePF('${d.domain}')"><i class="ti ti-refresh" style="font-size:13px"></i>تحليل</button>
+        <button class="btn-sm" onclick="window.open('https://sedo.com/search/?keyword=${d.domain}','_blank')"><i class="ti ti-world" style="font-size:13px"></i>Sedo</button>
+        <button class="btn-sm" onclick="window.open('https://dan.com/buy-domain/${d.domain}','_blank')"><i class="ti ti-coin" style="font-size:13px"></i>Dan</button>
+        <button class="btn-sm" onclick="window.open('https://www.afternic.com/forsale/${d.domain}','_blank')"><i class="ti ti-building-store" style="font-size:13px"></i>Afternic</button>
+        <button class="btn-sm btn-danger" onclick="removePF('${d.domain}')"><i class="ti ti-trash" style="font-size:13px"></i></button>
+      </div>
+    </div>`;
+  }).join('')}`;
+}
+
+// ══ SEARCH ════════════════════════════════════════════════════════════════════
+const DOMAINS_DB = [
+  {n:'shopfast.com',t:'.com',l:8,age:12,bl:120,cat:'تجارة',val:'high',score:82},
+  {n:'techpay.io',t:'.io',l:7,age:5,bl:30,cat:'تقنية',val:'med',score:68},
+  {n:'autotools.net',t:'.net',l:9,age:8,bl:45,cat:'سيارات',val:'med',score:65},
+  {n:'healthplus.org',t:'.org',l:11,age:9,bl:80,cat:'صحة',val:'med',score:67},
+  {n:'smartstore.co',t:'.co',l:10,age:6,bl:25,cat:'تجارة',val:'low',score:55},
+  {n:'ailab.dev',t:'.dev',l:5,age:3,bl:15,cat:'تقنية',val:'med',score:60},
+  {n:'carshop.com',t:'.com',l:7,age:14,bl:200,cat:'سيارات',val:'high',score:85},
+  {n:'medcare.org',t:'.org',l:7,age:11,bl:90,cat:'صحة',val:'high',score:78},
+  {n:'edulearn.net',t:'.net',l:8,age:7,bl:55,cat:'تعليم',val:'med',score:64},
+  {n:'realtyhub.com',t:'.com',l:9,age:10,bl:140,cat:'عقارات',val:'high',score:80},
+  {n:'fitzone.com',t:'.com',l:7,age:8,bl:75,cat:'رياضة',val:'high',score:76},
+  {n:'foodhub.co',t:'.co',l:7,age:5,bl:20,cat:'طعام',val:'low',score:52},
+  {n:'newsroom.net',t:'.net',l:8,age:13,bl:180,cat:'إعلام',val:'high',score:79},
+  {n:'smartpay.app',t:'.app',l:8,age:2,bl:10,cat:'مالية',val:'med',score:62},
+  {n:'investpro.com',t:'.com',l:10,age:7,bl:95,cat:'مالية',val:'high',score:77},
+  {n:'techstart.io',t:'.io',l:9,age:4,bl:22,cat:'تقنية',val:'med',score:63},
+  {n:'buyfast.com',t:'.com',l:7,age:9,bl:110,cat:'تجارة',val:'high',score:81},
+  {n:'shopnow.net',t:'.net',l:7,age:6,bl:60,cat:'تجارة',val:'med',score:66},
+  {n:'homeplus.com',t:'.com',l:8,age:11,bl:130,cat:'عقارات',val:'high',score:79},
+  {n:'autocare.net',t:'.net',l:8,age:10,bl:70,cat:'سيارات',val:'med',score:68},
+];
+
+function doSearch(){
+  const kw = document.getElementById('sinp').value.trim().toLowerCase();
+  const tld = document.getElementById('tldSel').value;
+  const val = document.getElementById('valSel').value;
+  let res = DOMAINS_DB.filter(d=>{
+    if(kw && !d.n.includes(kw) && !d.cat.includes(kw)) return false;
+    if(tld && d.t!==tld) return false;
+    if(val==='high' && d.val!=='high') return false;
+    if(val==='med' && d.val!=='med') return false;
+    if(val==='low' && d.val!=='low') return false;
+    return true;
+  });
+  const el = document.getElementById('searchContent');
+  if(!res.length){
+    el.innerHTML = `<div class="empty-state"><i class="ti ti-search"></i><h3>لا توجد نتائج</h3><p>جرب كلمة مفتاحية مختلفة</p></div>`;
+    return;
+  }
+  const vLabel = v => v==='high'?'عالية':v==='med'?'متوسطة':'منخفضة';
+  const vBadge = v => v==='high'?'badge-gold':v==='med'?'badge-amber':'badge-red';
+  el.innerHTML = `<div style="font-size:11px;color:var(--text2);margin-bottom:8px">${res.length} دومن وجدت</div>`+res.map(d=>`
+  <div class="sr-item" onclick="loadSearch('${d.n}')">
+    <div class="sr-top">
+      <div class="sr-name">${d.n}</div>
+      <span class="badge ${vBadge(d.val)}">${vLabel(d.val)}</span>
+    </div>
+    <div class="sr-meta">
+      <span><i class="ti ti-clock" style="font-size:11px;vertical-align:-2px"></i> ${d.age} سنة</span>
+      <span><i class="ti ti-link" style="font-size:11px;vertical-align:-2px"></i> ${d.bl}</span>
+      <span><i class="ti ti-world" style="font-size:11px;vertical-align:-2px"></i> ${d.t}</span>
+      <span style="color:${d.score>=70?'var(--green)':d.score>=50?'var(--amber)':'var(--red)'}">${d.score}/100</span>
+    </div>
+  </div>`).join('');
+}
+
+function loadSearch(domain){
+  document.getElementById('ainp').value = domain;
+  goPage('analyze');
+  doAnalyze();
+}
+
+// ══ TOOLS ══════════════════════════════════════════════════════════════════════
+function renderTools(){
+  const d = LAST || 'example.com';
+  document.getElementById('toolsDomainLabel').textContent = LAST ? `أدوات فحص: ${d}` : 'ابحث عن دومن أولاً';
+  const tools = [
+    ['Wayback Machine','تاريخ الموقع الكامل','ti-archive',`https://web.archive.org/web/*/${d}`],
+    ['ICANN WHOIS','بيانات التسجيل الرسمية','ti-id-badge',`https://lookup.icann.org/lookup?name=${d}`],
+    ['Who.is','WHOIS مفصل وسهل القراءة','ti-user-search',`https://who.is/whois/${d}`],
+    ['MXToolbox DNS','فحص DNS شامل','ti-server-2',`https://mxtoolbox.com/SuperTool.aspx?action=dns:${d}`],
+    ['Namebio','إحصائيات مبيعات مشابهة','ti-chart-bar',`https://namebio.com/?s=${d.split('.')[0]}`],
+    ['DomainTools','تاريخ وتحليل كامل','ti-database-search',`https://whois.domaintools.com/${d}`],
+    ['Sedo Appraisal','تقييم السوق','ti-building-store',`https://sedo.com/search/?keyword=${d}`],
+    ['Afternic','إدراج للبيع','ti-currency-dollar',`https://www.afternic.com/forsale/${d}`],
+    ['Dan.com','بيع سريع','ti-coin',`https://dan.com/buy-domain/${d}`],
+    ['Trademark WIPO','فحص العلامات التجارية','ti-shield-check',`https://www.wipo.int/branddb/en/?naming=${d.split('.')[0]}`],
+    ['ExpiredDomains','دومنات مشابهة منتهية','ti-clock-off',`https://www.expireddomains.net/domain-name-search/?q=${d.split('.')[0]}`],
+    ['Google Spam Check','فحص السبام','ti-brand-google',`https://www.google.com/search?q=site:${d}`],
+  ];
+  document.getElementById('toolsContent').innerHTML = `
+  <div class="card-title"><i class="ti ti-tool"></i>أدوات التحقق المتخصصة</div>
+  ${tools.map(([n,desc,ico,u])=>`
+  <div class="tool-row">
+    <div class="tool-icon"><i class="ti ${ico}"></i></div>
+    <div style="flex:1"><div style="font-size:12px;font-weight:500">${n}</div><div style="font-size:10px;color:var(--text2)">${desc}</div></div>
+    <a href="${u}" target="_blank" class="tool-link"><i class="ti ti-external-link" style="font-size:11px"></i> فتح</a>
+  </div>`).join('')}`;
+}
+
+// ══ EVENTS ════════════════════════════════════════════════════════════════════
+document.getElementById('ainp').addEventListener('keydown',e=>{if(e.key==='Enter')doAnalyze();});
+document.getElementById('keyInp').addEventListener('keydown',e=>{if(e.key==='Enter')saveKey();});
+document.getElementById('sinp').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();});
+</script>
+</body>
+</html>
